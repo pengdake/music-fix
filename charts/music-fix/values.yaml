@@ -1,0 +1,217 @@
+# Default values for music-fix.
+# This is a YAML-formatted file.
+
+# -- Number of API server replicas
+replicaCount: 1
+
+image:
+  # -- Image registry
+  registry: ghcr.io
+  # -- Image repository (owner/name)
+  repository: pengdake/music-fix
+  # -- Image pull policy
+  pullPolicy: IfNotPresent
+  # -- Image tag (defaults to Chart.appVersion if not set)
+  tag: "latest"
+
+# -- Image pull secrets for private registries (e.g., GHCR)
+imagePullSecrets:
+  - name: ghcr-secret
+
+# -- Name override for resources
+nameOverride: ""
+# -- Full name override for resources
+fullnameOverride: ""
+
+serviceAccount:
+  # -- Create a service account
+  create: false
+  # -- Annotations for the service account
+  annotations: {}
+  # -- The name of the service account to use (if create=false)
+  name: ""
+
+rbac:
+  # -- Create RBAC resources
+  create: false
+
+service:
+  # -- Service type
+  type: ClusterIP
+  # -- Service port
+  port: 8000
+  # -- Target port on the container
+  targetPort: 8000
+
+ingress:
+  # -- Enable ingress
+  enabled: false
+  # -- Ingress class name
+  className: ""
+  # -- Ingress annotations
+  annotations: {}
+  # -- Ingress hosts
+  hosts:
+    - host: music-fix.local
+      paths:
+        - path: /
+          pathType: Prefix
+  # -- TLS configuration
+  tls: []
+
+# -- Resource limits and requests for the API server
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# -- Node selector
+nodeSelector: {}
+# -- Tolerations
+tolerations: []
+# -- Affinity
+affinity: {}
+
+# -- Pod-level security context
+podSecurityContext: {}
+  # fsGroup: 2000
+
+# -- Container-level security context
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# -- Additional environment variables
+extraEnv: []
+  # - name: LOG_LEVEL
+  #   value: DEBUG
+
+# -- Liveness probe configuration
+livenessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+# -- Readiness probe configuration
+readinessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 5
+  periodSeconds: 5
+
+# -- Startup probe configuration
+startupProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+# -- Autoscaling configuration
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# -- Application configuration
+app:
+  # -- Application name
+  name: home_web
+  # -- JWT / auth secret key
+  authSecret: "secret"
+
+# -- PostgreSQL configuration
+database:
+  # -- Database user
+  user: app
+  # -- Database password
+  password: "yX1GEbvyGRT3O6kW7Qhx8Wiznc4OFE2kKSuufJqbgDugXwi4c4tCaCkzUvKIsw2x"
+  # -- Database name
+  db: test
+  # -- Write endpoint (host:port)
+  writeHost: "192.168.31.71"
+  # -- Read endpoint (host:port)
+  readHost: "192.168.31.71"
+  # -- Database port
+  port: 5432
+
+# -- Redis Sentinel configuration
+redis:
+  # -- Sentinel hosts (host, port) pairs
+  sentinelHosts:
+    - host: redis.default.svc
+      port: 26379
+  # -- Sentinel master name
+  sentinelMasterName: mymaster
+  # -- Redis password
+  password: "abc123"
+
+# -- AcoustID API key
+acoustid:
+  # -- AcoustID API key
+  apiKey: "Rz2fUjCuDH"
+
+# -- Celery configuration
+celery:
+  # -- Celery broker URL (Redis)
+  brokerUrl: "redis://redis.default.svc:6379/0"
+  # -- Enable Celery worker deployment
+  worker:
+    enabled: false
+    # -- Number of Celery worker replicas
+    replicaCount: 1
+    # -- Celery worker concurrency
+    concurrency: 4
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+
+# -- Music directory (NAS/NFS mount)
+music:
+  # -- Use an existing PVC for the music directory
+  existingClaim: navidrome-music
+  # -- Create a new PVC for the music directory
+  create: false
+  # -- PVC storage class
+  storageClass: ""
+  # -- PVC size
+  size: 100Gi
+  # -- PVC access modes
+  accessModes:
+    - ReadWriteMany
+
+# -- Batch job configuration (music metadata fix)
+job:
+  # -- Enable batch job creation
+  enabled: true
+  # -- TTL seconds after job finishes (auto-cleanup)
+  ttlSecondsAfterFinished: 300
+  # -- Restart policy for the job
+  restartPolicy: Never
+  # -- Schedule as a CronJob instead of a one-shot Job
+  cronJob:
+    # -- Enable CronJob (disabled by default for one-shot)
+    enabled: false
+    # -- Cron schedule expression
+    schedule: "0 3 * * *"
+    # -- Job history limits
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 1
+
+# -- Pod Disruption Budget
+pdb:
+  enabled: false
+  minAvailable: 1

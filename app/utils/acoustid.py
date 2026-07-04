@@ -120,7 +120,7 @@ def sync_music_metadata(music_dir):
                     logger.error(f"Mutagen error processing file {filepath}: {mutagen_exc}")
                     failed_files.append(
                         {
-                            "name": filepath.split("/")[-1].split(".")[0],
+                            "name": os.path.splitext(os.path.basename(filepath))[0],
                             "filepath": filepath,
                             "error": f"Mutagen error: {mutagen_exc}"
                         }
@@ -129,7 +129,7 @@ def sync_music_metadata(music_dir):
                     logger.error(f"AcoustID error processing file {filepath}: {acoustid_exc}")
                     failed_files.append(
                         {
-                            "name": filepath.split("/")[-1].split(".")[0],
+                            "name": os.path.splitext(os.path.basename(filepath))[0],
                             "filepath": filepath,
                             "error": f"AcoustID error: {acoustid_exc}"
                         }
@@ -138,7 +138,7 @@ def sync_music_metadata(music_dir):
                     logger.error(f"Error processing file {filepath}: {exc}")
                     failed_files.append(
                         {
-                            "name": filepath.split("/")[-1].split(".")[0],
+                            "name": os.path.splitext(os.path.basename(filepath))[0],
                             "filepath": filepath,
                             "error": str(exc)
                         }

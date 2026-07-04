@@ -22,5 +22,6 @@
     "8001": {
       "label": "8000"
     }
-  }
+  },
+  "runArgs": ["--network=host"]
 }

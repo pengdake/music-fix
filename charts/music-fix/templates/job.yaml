@@ -1,0 +1,70 @@
+{{- if .Values.job.enabled }}
+{{- if .Values.job.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "music-fix.fullname" . }}-fix
+  labels:
+    {{- include "music-fix.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.job.cronJob.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.job.cronJob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.job.cronJob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 10 }}
+          {{- end }}
+          restartPolicy: {{ .Values.job.restartPolicy }}
+          containers:
+            - name: music-fix
+              image: "{{ include "music-fix.image" . }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python3", "-m", "app.utils.acoustid", "/music"]
+              env:
+                {{- include "music-fix.env" . | nindent 16 }}
+              volumeMounts:
+                - name: music
+                  mountPath: /music
+          volumes:
+            - name: music
+              persistentVolumeClaim:
+                claimName: {{ .Values.music.existingClaim }}
+{{- else }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "music-fix.fullname" . }}-fix
+  labels:
+    {{- include "music-fix.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
+  template:
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: {{ .Values.job.restartPolicy }}
+      containers:
+        - name: music-fix
+          image: "{{ include "music-fix.image" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python3", "-m", "app.utils.acoustid", "/music"]
+          env:
+            {{- include "music-fix.env" . | nindent 12 }}
+          volumeMounts:
+            - name: music
+              mountPath: /music
+      volumes:
+        - name: music
+          persistentVolumeClaim:
+            claimName: {{ .Values.music.existingClaim }}
+{{- end }}
+{{- end }}

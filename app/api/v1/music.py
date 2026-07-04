@@ -1,6 +1,6 @@
 from app.dependencies.services import get_music_service
 from app.schemas.common import ResponseModel
-from app.schemas.music import MusicMetadata
+from app.schemas.music import MusicInfo, MusicMetadata
 from app.services.music import MusicService
 from fastapi import File, UploadFile, APIRouter, Depends, HTTPException, status
 from typing import Annotated
@@ -33,3 +33,21 @@ async def get_metadata(file: Annotated[UploadFile, File(..., description="The mu
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=response.message)
     return response
 
+@router.get(
+    "/search",
+    response_model=ResponseModel[list[MusicInfo]],
+    summary="Search for music by keyword",
+    description="This endpoint allows you to search for music across multiple sources using a keyword. It returns a list of music metadata that matches the search criteria.",
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {"description": "Search completed successfully"},
+        422: {"description": "Validation error"},
+        500: {"description": "Internal server error"},
+    }
+)
+async def search_music(keyword: str, music_service: MusicService = Depends(get_music_service)):
+    """Endpoint to search for music by keyword."""
+    if not keyword:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Keyword is required for searching.")
+    response = await music_service.search_music(keyword)
+    return response

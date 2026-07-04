@@ -5,15 +5,17 @@ requests
 fastapi[standard]
 redis
 pydantic-settings
+musicdl
 # 数据库 & ORM
 SQLAlchemy[asyncio]
 sqlmodel
+asyncpg
 databases[postgresql]
 alembic
 
 # 用户系统 & 认证
-fastapi-users[sqlalchemy2]
 fastapi-jwt-auth
+fastapi-users[sqlalchemy,redis]
 passlib[bcrypt]
 
 # 数据序列化 & 高速 JSON

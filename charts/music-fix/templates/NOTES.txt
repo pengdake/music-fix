@@ -1,0 +1,40 @@
+🎵 Music Fix has been deployed!
+
+API Server:
+  Name: {{ include "music-fix.fullname" . }}
+  Namespace: {{ .Release.Namespace }}
+  Replicas: {{ .Values.replicaCount }}
+  Image: {{ include "music-fix.image" . }}
+
+Access the API:
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "music-fix.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8000:8000
+
+  Then open http://localhost:8000/docs for the Swagger UI.
+
+Batch Music Fix Job:
+  {{- if .Values.job.enabled }}
+  {{- if .Values.job.cronJob.enabled }}
+  CronJob schedule: {{ .Values.job.cronJob.schedule }}
+  {{- else }}
+  A one-shot Job will run after installation to scan {{ .Values.music.existingClaim }}.
+  To re-run:
+    kubectl delete job {{ include "music-fix.fullname" . }}-fix -n {{ .Release.Namespace }}
+    helm upgrade {{ .Release.Name }} . -n {{ .Release.Namespace }}
+  {{- end }}
+  {{- end }}
+
+{{- if .Values.ingress.enabled }}
+Ingress:
+  Hosts:
+  {{- range .Values.ingress.hosts }}
+  - {{ .host }}
+  {{- end }}
+{{- end }}
+
+Resources:
+  - Deployment: {{ include "music-fix.fullname" . }}
+  - Service: {{ include "music-fix.fullname" . }}
+  - Secret: {{ include "music-fix.fullname" . }}
+
+For more information: https://github.com/pengdake/music-fix

@@ -1,4 +1,4 @@
-FROM docker.m.daocloud.io/python:3.10.12
+FROM python:3.10.12
 
 EXPOSE 8000
 
@@ -32,5 +32,5 @@ COPY app /app
 WORKDIR /app
 
 # 开发容器默认命令
-CMD ["fastapi", "run", "main/app.py", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["fastapi", "run", "/app/main.py", "--host", "0.0.0.0", "--port", "8000"]
 

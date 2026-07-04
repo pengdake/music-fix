@@ -1,0 +1,42 @@
+{{- if .Values.celery.worker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "music-fix.fullname" . }}-celery-worker
+  labels:
+    {{- include "music-fix.labels" . | nindent 4 }}
+    app.kubernetes.io/component: celery-worker
+spec:
+  replicas: {{ .Values.celery.worker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "music-fix.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: celery-worker
+  template:
+    metadata:
+      labels:
+        {{- include "music-fix.labels" . | nindent 8 }}
+        app.kubernetes.io/component: celery-worker
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: celery-worker
+          image: "{{ include "music-fix.image" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - celery
+            - -A
+            - celery_app
+            - worker
+            - -l
+            - info
+            - -c
+            - {{ .Values.celery.worker.concurrency | quote }}
+          env:
+            {{- include "music-fix.env" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.celery.worker.resources | nindent 12 }}
+{{- end }}
